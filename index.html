@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PWA Demo" />
+  <meta name="theme-color" content="#26A17B" />
+  <title>Kurdish PWA Demo — سیمولەیشن</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2326A17B'/%3E%3Cpath fill='%23fff' d='M26 24h48v12H56v10.2c13.8.8 24 4 24 7.8s-10.2 7-24 7.8V78H44V61.8c-13.8-.8-24-4-24-7.8s10.2-7 24-7.8V36H26V24zm24 26.2c-10.5 0-19 2-19 3.8s8.5 3.8 19 3.8 19-2 19-3.8-8.5-3.8-19-3.8z'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070b0f;
+      --card: #10171f;
+      --accent: #26A17B;
+      --text: #eef4f8;
+      --muted: #93a4b3;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+    }
+    .notice {
+      background: rgba(38,161,123,0.14);
+      border: 1px solid rgba(38,161,123,0.35);
+      color: #b7f0dc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin: 12px 0 18px;
+    }
+    .balance {
+      font-size: 34px;
+      font-weight: 800;
+      margin: 8px 0;
+      color: #5ce0b6;
+    }
+    .muted { color: var(--muted); font-size: 14px; }
+    .btns { display: flex; gap: 10px; margin-top: 18px; }
+    button {
+      flex: 1;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary { background: var(--accent); color: #fff; }
+    .secondary { background: #1d2834; color: var(--text); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">USDT</div>
+    <h1 style="margin:0;font-size:22px;">سیمولەیشنی خێرایی هێواش</h1>
+    <div class="notice">تەنها سیمولەیشنی ناوخۆییە بۆ تاقیکردنەوە؛ هیچ کانەکردن یان والێتی ڕاستەقینەی تێدا نییە.</div>
+    <div class="muted">باڵانسی تاقیکاری</div>
+    <div class="balance" id="balance">0.0000</div>
+    <div class="muted" id="status">وەستاوە</div>
+    <div class="btns">
+      <button class="primary" id="toggleBtn">دەستپێکردن</button>
+      <button class="secondary" id="resetBtn">سفرکردنەوە</button>
+    </div>
+  </main>
+
+  <script>
+    const KEY = "kurdish_pwa_demo_sim_v1";
+    let state = { balance: 0, running: false };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        if (saved && typeof saved.balance === "number") {
+          state = { balance: saved.balance, running: Boolean(saved.running) };
+        }
+      } catch (_) {}
+      render();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function render() {
+      document.getElementById("balance").textContent = state.balance.toFixed(4);
+      document.getElementById("status").textContent = state.running ? "چالاکە (خێرایی هێواش)" : "وەستاوە";
+      document.getElementById("toggleBtn").textContent = state.running ? "وەستان" : "دەستپێکردن";
+    }
+
+    setInterval(() => {
+      if (!state.running) return;
+      state.balance += 0.0005;
+      saveState();
+      render();
+    }, 1000);
+
+    document.getElementById("toggleBtn").addEventListener("click", () => {
+      state.running = !state.running;
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = { balance: 0, running: false };
+      saveState();
+      render();
+    });
+
+    loadState();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
